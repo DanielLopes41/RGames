@@ -1,0 +1,49 @@
+{
+  "name": "rgames",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc && tsc-alias && prisma generate --schema=./prisma/schema.prisma",
+    "prestart": "npm run build",
+    "start": "node -r module-alias/register dist/server.js",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "_moduleAliases": {
+    "@": "dist"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^11.1.0",
+    "@fastify/jwt": "^9.1.0",
+    "@fastify/multipart": "^9.0.3",
+    "@types/multer": "^2.0.0",
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.7.0",
+    "date-fns": "^4.1.0",
+    "fastify": "^5.3.3",
+    "module-alias": "^2.2.3",
+    "multer": "^2.0.2",
+    "node-cron": "^4.2.1",
+    "stripe": "^18.4.0",
+    "zod": "^4.0.5"
+  },
+  "devDependencies": {
+    "@prisma/client": "^6.15.0",
+    "@rocketseat/eslint-config": "^2.2.2",
+    "@types/bcrypt": "^5.0.2",
+    "@types/node": "^22.15.21",
+    "eslint": "^8.57.1",
+    "prisma": "^6.15.0",
+    "tsc-alias": "^1.8.16",
+    "typescript": "^5.8.3",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.1.4"
+  }
+}
