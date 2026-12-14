@@ -40,6 +40,10 @@ app.setErrorHandler((error, _, reply) => {
   }
   reply.status(500).send({ message: 'Internal server error' })
 })
+app.get('/health', async () => {
+  return { status: 'ok' }
+})
+
 const routes = [
   adminRoutes,
   customerRoutes,
