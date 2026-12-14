@@ -11,11 +11,16 @@ import { customerRoutes } from './infra/http/routes/customer'
 import { listingRoutes } from './infra/http/routes/listing'
 import { rentRoutes } from './infra/http/routes/rent'
 import { globalUserRoutes } from './infra/http/routes/user'
+import { stripeWebhookRoutes } from './infra/http/routes/stripe-webhook'
 
 export const app = fastify({ logger: false })
 
+const allowedOrigins = env.CORS_ORIGIN
+  ? env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
+  : ['http://localhost:3000']
+
 app.register(fastifyCors, {
-  origin: '*',
+  origin: allowedOrigins,
   credentials: true,
 })
 if (!env.JWT_SECRET) {
@@ -41,6 +46,7 @@ const routes = [
   listingRoutes,
   rentRoutes,
   globalUserRoutes,
+  stripeWebhookRoutes,
 ]
 routes.forEach((route) => {
   app.register(route)

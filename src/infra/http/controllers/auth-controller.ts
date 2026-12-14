@@ -3,6 +3,7 @@ import z, { ZodError } from 'zod'
 import { makeLoginUseCase } from '../factories/make-login-use-case'
 import { NotAllowedError } from '@/domain/marketplace/application/use-cases/errors/not-allowed-error'
 import { InvalidCredentialsError } from '@/domain/marketplace/application/use-cases/errors/invalid-credentials-error'
+import { makeCreateAdminUseCase } from '../factories/make-create-admin-use-case'
 import { makeCreateCustomerUseCase } from '../factories/make-create-customer-use-case'
 import { AlreadyExistsUserError } from '@/domain/marketplace/application/use-cases/errors/already-exists-user-error'
 
@@ -28,12 +29,12 @@ export async function LoginController(
     }
 
     const accessToken = await reply.jwtSign(
-      {},
+      { role: isValidLogin.user.role },
       { sub: String(isValidLogin.user.id), expiresIn: '15m' },
     )
 
     const refreshToken = await reply.jwtSign(
-      {},
+      { role: isValidLogin.user.role },
       { sub: String(isValidLogin.user.id), expiresIn: '7d' },
     )
     reply.setCookie('refreshToken', refreshToken, {
@@ -59,9 +60,9 @@ export async function CreateAdminController(
   reply: FastifyReply,
 ) {
   try {
-    const createCustomerUseCase = await makeCreateCustomerUseCase()
+    const createAdminUseCase = makeCreateAdminUseCase()
 
-    const createCustomerSchema = z.object({
+    const createAdminSchema = z.object({
       email: z.email(),
       password: z
         .string()
@@ -74,18 +75,31 @@ export async function CreateAdminController(
           message: 'Password must contain at least one uppercase letter.',
         }),
     })
-    const data = createCustomerSchema.parse(request.body)
+    const data = createAdminSchema.parse(request.body)
 
-    await createCustomerUseCase.execute({
+    await createAdminUseCase.execute({
       email: data.email,
       password: data.password,
     })
 
-    reply.status(201).send({ message: 'success' })
-  } catch (error) {
+    return reply.status(201).send({ message: 'Admin created successfully' })
+  } catch (error: unknown) {
+    const err = error as { code?: string; [k: string]: unknown }
     if (error instanceof AlreadyExistsUserError) {
       return reply.status(409).send({ message: error.message })
     }
+    if (error instanceof ZodError) {
+      return reply
+        .status(400)
+        .send({ message: 'Invalid data.', issues: error.issues })
+    }
+    if (err?.code === 'P2002') {
+      return reply
+        .status(409)
+        .send({ message: 'A user with this email already exists.' })
+    }
+    reply.server.log.error({ err, route: '/admin' })
+    return reply.status(500).send({ message: 'Internal server error' })
   }
 }
 export async function CreateCustomerController(
@@ -152,15 +166,16 @@ export async function RefreshTokenController(
 
     const payload = (await reply.server.jwt.verify(refreshToken)) as {
       sub: string
+      role?: 'admin' | 'customer'
     }
 
     const newAccessToken = await reply.jwtSign(
-      {},
+      { role: payload.role },
       { sub: payload.sub, expiresIn: '15m' },
     )
 
     const newRefreshToken = await reply.jwtSign(
-      {},
+      { role: payload.role },
       { sub: payload.sub, expiresIn: '7d' },
     )
 

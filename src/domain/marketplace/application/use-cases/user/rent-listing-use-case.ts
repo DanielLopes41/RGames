@@ -25,6 +25,11 @@ export class RentListingUseCase {
       throw new ResourceNotFoundError('listing not found')
     }
 
+    const successUrl =
+      process.env.STRIPE_SUCCESS_URL ?? 'http://localhost:3000/success'
+    const cancelUrl =
+      process.env.STRIPE_CANCEL_URL ?? 'http://localhost:3000/cancel'
+
     const session = await this.stripeService.createCheckoutSession({
       payment_method_types: ['card', 'pix'],
       mode: 'payment',
@@ -33,7 +38,7 @@ export class RentListingUseCase {
           price_data: {
             currency: 'brl',
             product_data: { name: listing.title },
-            unit_amount: listing.price * 100,
+            unit_amount: Math.round(listing.price * 100),
           },
           quantity: 1,
         },
@@ -42,8 +47,8 @@ export class RentListingUseCase {
         listing_id: listing.id.toString(),
         user_id: user.id.toString(),
       },
-      success_url: 'https://seusite.com/sucess',
-      cancel_url: 'https://seusite.com/cancel',
+      success_url: successUrl,
+      cancel_url: cancelUrl,
     })
     return {
       checkoutUrl: session.url,

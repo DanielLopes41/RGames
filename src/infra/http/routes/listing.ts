@@ -7,6 +7,7 @@ import {
   FetchPendingListingsController,
 } from '../controllers/listing-controllers'
 import { loginRequired } from '@/infra/middlewares/loginRequired'
+import { adminRequired } from '@/infra/middlewares/adminRequired'
 
 export function listingRoutes(app: FastifyInstance) {
   app.post('/listing', { preHandler: [loginRequired] }, CreateListingController)
@@ -18,5 +19,9 @@ export function listingRoutes(app: FastifyInstance) {
   )
 
   app.get('/listing', FetchApprovedListingsController)
-  app.get('/pending/listing', FetchPendingListingsController)
+  app.get(
+    '/pending/listing',
+    { preHandler: [loginRequired, adminRequired] },
+    FetchPendingListingsController,
+  )
 }

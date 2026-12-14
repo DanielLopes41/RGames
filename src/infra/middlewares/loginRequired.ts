@@ -6,15 +6,19 @@ export async function loginRequired(
   reply: FastifyReply,
 ) {
   try {
-    const payload = await request.jwtVerify<{ sub?: string | number }>()
-    const { sub } = payload
+    const payload = await request.jwtVerify<{
+      sub?: string | number
+      role?: 'admin' | 'customer'
+    }>()
+    const { sub, role } = payload
 
     if (!sub) {
       return reply.status(401).send({ message: 'Unauthorized' })
     }
 
     request.userId = new UniqueEntityID(String(sub))
-  } catch (error) {
+    request.userRole = role
+  } catch {
     return reply.status(401).send({ message: 'Unauthorized' })
   }
 }

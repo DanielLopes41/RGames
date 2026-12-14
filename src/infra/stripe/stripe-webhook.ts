@@ -5,8 +5,10 @@ import { Rent } from '@/domain/marketplace/enterprise/entities/rent'
 import Stripe from 'stripe'
 
 interface HandleStripeWebhookDeps {
-  listingRepository: { findById: (id: UniqueEntityID) => Promise<Listing> }
-  rentRepository: { create: (rent: Rent) => Promise<void> }
+  listingRepository: {
+    findById: (id: UniqueEntityID) => Promise<Listing | null>
+  }
+  rentRepository: { create: (rent: Rent) => Promise<Rent | void> }
 }
 
 export async function handleStripeWebhook(
@@ -15,17 +17,25 @@ export async function handleStripeWebhook(
 ) {
   if (stripeEvent.type === 'checkout.session.completed') {
     const session = stripeEvent.data.object as Stripe.Checkout.Session
+    const rawListingId = session.metadata?.listing_id
+    const rawUserId = session.metadata?.user_id
 
-    const listingId = new UniqueEntityID(session.metadata?.listing_id)
-    const userId = new UniqueEntityID(session.metadata?.user_id)
+    if (!rawListingId || !rawUserId) {
+      throw new Error('Missing listing_id or user_id in Stripe session metadata')
+    }
+
+    const listingId = new UniqueEntityID(rawListingId)
+    const userId = new UniqueEntityID(rawUserId)
 
     const listing = await deps.listingRepository.findById(listingId)
     if (!listing) throw new ResourceNotFoundError('Listing not found')
 
+    const rentedDays = (listing.rentalDurationMonths ?? 1) * 30
+
     const rent = Rent.create({
       userId,
       listingId,
-      rentedDays: listing.rentalDurationMonths ?? 0,
+      rentedDays,
     })
 
     await deps.rentRepository.create(rent)

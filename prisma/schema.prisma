@@ -30,7 +30,7 @@ model Listing {
   title                String
   description          String
   loginMethod          String
-  price                Float
+  price                Decimal             @db.Decimal(10, 2)
   userId               String
   userIsAdmin          Boolean
   rentalDurationMonths Int?
