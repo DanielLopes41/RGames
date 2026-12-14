@@ -2,6 +2,8 @@
 
 API REST em **Node.js + TypeScript + Fastify** para um marketplace de compra e aluguel de contas de jogos, estruturada com princípios de **Clean Architecture e DDD**, autenticação JWT com controle de perfil (`admin` / `customer`), upload de imagens no Cloudinary, checkout com Stripe (cartão e Pix), webhook assinado e job agendado para expiração de aluguéis.
 
+- **Front-end (RGames-Web):** https://rgames-web.vercel.app ([Repositório](https://github.com/DanielLopes41/RGames-Web))
+
 ## Stack
 
 - **Runtime & HTTP:** Node.js, TypeScript, Fastify (`@fastify/jwt`, `@fastify/cookie`, `@fastify/cors`, `@fastify/multipart`)
