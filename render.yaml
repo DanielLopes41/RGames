@@ -3,12 +3,10 @@ services:
     name: rgames-api
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build
-    startCommand: npx prisma migrate deploy && npm start
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npx prisma db push --skip-generate && npm start
     healthCheckPath: /health
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: PORT
         value: 3333
       - key: CORS_ORIGIN

@@ -1,12 +1,14 @@
 import { app } from './app'
 
-// Start server
+const port = Number(process.env.PORT) || 3333
+
 const start = async () => {
   try {
-    await app.listen({ port: 3000, host: '0.0.0.0' })
-    console.log('Server listening on http://localhost:3000')
+    await app.listen({ port, host: '0.0.0.0' })
+    console.log(`Server listening on http://0.0.0.0:${port}`)
   } catch (err) {
     app.log.error(err)
+    process.exit(1)
   }
 }
 
